@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Finca La Tala</title>
+<style>
+:root{
+  --verde1:#123c1d;
+  --verde2:#1b5e20;
+  --verde3:#2e7d32;
+  --verde4:#43a047;
+  --crema:#efede7;
+  --card:#ffffff;
+  --text:#253238;
+  --muted:#6f7a80;
+  --border:#e7e1d8;
+  --rojo:#e74c3c;
+  --rojo-bg:#fdecea;
+  --ok-bg:#e8f5e9;
+  --amarillo:#c69210;
+  --amarillo-bg:#fff4d8;
+  --azul:#1565c0;
+  --azul-bg:#e3f2fd;
+  --gris:#90a4ae;
+  --gris-bg:#eceff1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--crema);
+  color:var(--text);
+}
+.header{
+  background:linear-gradient(135deg,var(--verde1),var(--verde3));
+  color:#fff;
+  padding:14px 18px 12px;
+  position:sticky; top:0; z-index:10;
+  box-shadow:0 10px 26px rgba(0,0,0,.18);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-title{font-size:16px;font-weight:900;letter-spacing:1.4px}
+.brand-sub{font-size:10px;opacity:.82;font-weight:700;letter-spacing:.08em}
+.btn-refresh{
+  border:none;border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer;
+  color:#fff;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;
+}
+.btn-refresh .status-dot{
+  width:10px;height:10px;border-radius:50%;background:var(--gris);box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;
+}
+.btn-refresh.loading .status-dot{background:#ff9800}
+.btn-refresh.ok .status-dot{background:#2196f3}
+.btn-refresh.idle .status-dot{background:var(--gris)}
+.btn-refresh.loading{background:#fff;color:var(--verde1)}
+.nav{
+  margin-top:12px; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:8px;
+  border-radius:14px; background:rgba(0,0,0,.16);
+}
+.nav button{
+  border:none;background:transparent;color:#deeadf;cursor:pointer;border-radius:12px;
+  padding:10px 4px;font-size:11px;font-weight:800;
+}
+.nav button.active{background:#fff;color:var(--verde2)}
+.nav .icon{display:block;font-size:14px;margin-bottom:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.section{display:none}
+.section.active{display:block}
+.cards3,.grid2,.grid3{display:grid;gap:14px}
+.cards3{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+.grid2{grid-template-columns:1fr 1fr}
+.grid3{grid-template-columns:repeat(3,1fr)}
+.card{
+  background:var(--card);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.05);padding:16px;
+}
+.kpi{padding:18px 14px;text-align:center}
+.kpi .icon{font-size:16px;display:block;margin-bottom:4px}
+.kpi .num{font-size:42px;font-weight:900;line-height:1;color:var(--verde3)}
+.kpi .lbl{margin-top:8px;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filterbar,.toolbar{
+  background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.05);padding:12px;margin-bottom:14px;
+}
+input,select,button,textarea{font:inherit}
+input,select,textarea{
+  border:2px solid var(--border);background:#faf9f7;border-radius:10px;padding:10px 12px;width:100%;
+}
+button{border:none;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,var(--verde3),var(--verde4));color:#fff}
+.btn-soft{background:#f3f1ec;color:var(--muted)}
+.btn-today{background:var(--ok-bg);color:var(--verde3)}
+.btn-danger{background:var(--rojo-bg);color:var(--rojo)}
+.btn-amber{background:linear-gradient(135deg,#c69110,#d6a11e);color:#fff}
+.badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:var(--ok-bg);color:var(--verde3);font-size:12px;font-weight:800}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{
+  display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:14px;
+  border:1px solid #f2ede6;box-shadow:0 2px 10px rgba(0,0,0,.04);padding:12px 14px;
+}
+.item.with-actions{grid-template-columns:42px 1fr auto auto}
+.dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900}
+.dot.in{background:var(--ok-bg);color:var(--verde3)}
+.dot.out{background:var(--rojo-bg);color:var(--rojo)}
+.item .name{font-size:14px;font-weight:900}
+.item .meta{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.item .time{font-size:30px;font-weight:900;line-height:1;min-width:86px;text-align:right}
+.item .time.in{color:var(--verde3)}
+.item .time.out{color:var(--rojo)}
+.note{background:var(--amarillo-bg);border-left:4px solid var(--amarillo);color:#8a6510;font-size:12px;font-weight:700;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.info{background:var(--azul-bg);border-left:4px solid var(--azul);color:#0d47a1;font-size:12px;font-weight:700;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.title{font-size:18px;font-weight:900;margin:0 0 12px}
+.label{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+.stack{display:flex;flex-direction:column;gap:10px}
+.monthbar{display:grid;grid-template-columns:40px 1fr 40px;gap:10px;align-items:center;text-align:center;font-weight:900}
+.ghost{width:28px;height:28px;border-radius:999px;border:none;background:var(--ok-bg);color:var(--verde3);margin:auto;font-weight:900}
+.centerEmpty{text-align:center;padding:36px 12px;color:var(--muted);font-weight:800}
+.bigIcon{font-size:34px;display:block;margin-bottom:6px}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:9px 8px;border-bottom:1px solid #eee5db;text-align:left;font-size:13px;vertical-align:top}
+.table th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.pill-ok{background:var(--ok-bg);color:var(--verde3)}
+.pill-no{background:#f3f1ec;color:var(--muted)}
+.small{font-size:12px;color:var(--muted);font-weight:700}
+.hidden{display:none}
+.right{text-align:right}
+.report-shell{background:#fff;color:#1f2937;padding:20px;border:1px solid #e5e7eb;border-radius:14px}
+.report-head{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-bottom:16px}
+.report-title{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
+.report-block{border:1px solid #dde4d6;border-radius:12px;padding:12px 14px;background:#fbfcfa}
+.report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.report-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.report-label{font-size:10px;text-transform:uppercase;font-weight:800;color:#60706b}
+.report-value{font-size:14px;font-weight:800;min-height:18px}
+.report-table{width:100%;border-collapse:collapse;margin-top:14px}
+.report-table th,.report-table td{border:1px solid #ced8c9;padding:8px 6px;font-size:12px;text-align:center}
+.report-table th{background:#f2f7f0;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.report-table td.left{text-align:left}
+.report-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px}
+.sign-box{padding-top:24px}
+.sign-line{border-top:1px solid #111;margin-top:44px;padding-top:8px;font-size:12px;font-weight:700}
+.report-foot{margin-top:14px;font-size:11px;color:#55615d;font-weight:700}
+.toolbar-sep{width:1px;height:24px;background:#e2ddd5}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#f5f5f5;font-size:12px;font-weight:800;color:#4b5563}
+@media (max-width:860px){
+  .cards3,.grid2,.grid3,.report-head,.report-grid,.report-grid-3,.report-sign{grid-template-columns:1fr}
+  .item.with-actions{grid-template-columns:38px 1fr auto}
+  .item .time{font-size:24px;min-width:auto}
+  .nav{grid-template-columns:repeat(3,1fr)}
+}
+@page{size:A4 landscape;margin:12mm 14mm}
+@media print{
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important}
+  .resumen-grid{grid-template-columns:repeat(3,1fr) !important}
+  /* Ocultar toda señal de incidencia en el documento impreso */
+  tr[data-incidencia="1"] td{background:#fbfcf8 !important;color:inherit !important}
+  .alerta-impresion{display:none !important}
+  .report-shell::after{
+    content:"Página " counter(page) " de " counter(pages);
+    display:block;text-align:right;font-size:10px;color:#6a7f6e;margin-top:8px;font-weight:700;
+  }
+  body{background:#fff}
+  .header,.filterbar,.toolbar,.monthbar,.no-print,#tab-fichajes,#tab-correccion,#tab-personal,#tab-config{display:none !important}
+  #tab-informe{display:block !important}
+  .wrap{max-width:none;padding:0}
+  .card{box-shadow:none;border-radius:0;padding:0}
+  .report-shell{border:none;border-radius:0;padding:0}
+}
+
+.report-table-detallada tbody tr.dia-con-datos td{background:#fbfcf8;border-top:2px solid #cfd9c7;border-bottom:2px solid #e2e8dc}
+.report-table-detallada tbody tr.dia-con-datos td:first-child{background:#eef5ea;font-weight:900}
+.report-table-detallada tbody tr.dia-vacio td{color:#8a9488;background:#fff}
+.report-table-detallada .fecha-dia{min-width:94px}
+.report-table-detallada .fichajes-dia{width:38px;min-width:38px;max-width:38px;font-size:10px;color:#9aa49a;padding-left:2px;padding-right:2px}
+.report-table-detallada .hora-col{font-weight:800;font-size:13px;white-space:nowrap}
+.report-table-detallada .tiempo-dia{font-weight:900;font-size:13px;white-space:nowrap;background:#f6fbf3}
+.report-table-detallada .incidencias-col{min-width:180px;color:#6b4d1f;text-align:left}
+.report-table-detallada .totales-row td{background:#eef5ea !important;border-top:2px solid #8dae7a;font-size:13px;font-weight:900}
+
+
+.report-from-scratch .col-mini{width:18px}
+.report-from-scratch .fichajes-dia-vacia{width:18px;padding:0 4px}
+.report-from-scratch .dia-con-datos td{background:#f7fbf4;border-top:2px solid #d8e7d0;border-bottom:2px solid #d8e7d0}
+.report-from-scratch .dia-con-datos .fecha-dia{font-weight:800}
+.report-from-scratch .hora-col,.report-from-scratch .tiempo-dia{text-align:center;font-weight:700}
+.report-from-scratch .totales-row td{background:#eef5ea !important;font-size:13px}
+
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="header no-print">
+  <div class="header-top">
+    <div class="brand">
+      <div style="font-size:22px">🍑</div>
+      <div>
+        <div class="brand-title">ADMIN PANEL</div>
+        <div class="brand-sub">FINCA LA TALA</div>
+      </div>
+    </div>
+    <button id="btnActualizar" class="btn-refresh idle" onclick="cargarDatos()">
+      <span class="status-dot"></span>
+      <span id="btnActualizarTxt">Actualizar</span>
+    </button>
+  </div>
+  <div class="nav">
+    <button id="tabBtn-fichajes" class="active" onclick="abrirTab('fichajes')"><span class="icon">📋</span>Fichajes</button>
+    <button id="tabBtn-informe" onclick="abrirTab('informe')"><span class="icon">📊</span>Informe</button>
+    <button id="tabBtn-correccion" onclick="abrirTab('correccion')"><span class="icon">✏️</span>Corrección</button>
+    <button id="tabBtn-personal" onclick="abrirTab('personal')"><span class="icon">👷</span>Personal</button>
+    <button id="tabBtn-config" onclick="abrirTab('config')"><span class="icon">⚙️</span>Config</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="tab-fichajes" class="section active">
+    <div class="cards3">
+      <div class="card kpi"><span class="icon">📍</span><div class="num" id="kpiHoy">0</div><div class="lbl" id="kpiHoyLbl">Fichajes de hoy</div></div>
+      <div class="card kpi"><span class="icon">📅</span><div class="num" id="kpiDias">0</div><div class="lbl">Días del mes</div></div>
+      <div class="card kpi"><span class="icon">⏱️</span><div class="num" id="kpiHoras">0h</div><div class="lbl">Horas del mes</div></div>
+    </div>
+
+    <div id="avisoSinFichar" style="display:none;margin-bottom:14px"></div>
+    <div class="filterbar row">
+      <strong class="small">FILTRAR:</strong>
+      <div style="width:150px"><input id="filtroFecha" type="date" onchange="renderFichajes()"></div>
+      <div style="width:130px"><select id="filtroMes" onchange="renderFichajes()" style="width:100%">
+        <option value="">Todos los meses</option>
+        <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+        <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+        <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+        <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+      </select></div>
+      <div style="width:76px"><input id="filtroAnio" type="number" min="2020" max="2099" onchange="renderFichajes()" style="width:100%;text-align:center;padding:10px 6px"></div>
+      <div style="min-width:200px;flex:1"><select id="filtroTrabajador" onchange="renderFichajes()"><option value="">Todos</option></select></div>
+      <button class="btn-today" onclick="filtrarHoy()">Hoy</button>
+      <button class="btn-soft" onclick="limpiarFiltros()">Todos</button>
+      <span class="toolbar-sep"></span>
+      <span class="tag">Mostrando: <span id="txtModoLista">Este mes</span></span>
+    </div>
+
+    <div class="card">
+      <div class="title">Últimos fichajes <span class="badge" id="badgeFichajes">0</span></div>
+      <div id="listaFichajes" class="list"></div>
+      <div id="estadoFichajes" class="small" style="margin-top:10px">Cargando...</div>
+    </div>
+  </section>
+
+  <section id="tab-informe" class="section">
+    <div class="card no-print" style="margin-bottom:14px;padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="ghost" onclick="moverMes(-1)" style="font-size:18px;width:36px;height:36px">‹</button>
+        <div id="tituloMes" style="font-size:17px;font-weight:900;min-width:140px;text-align:center">Marzo 2026</div>
+        <button class="ghost" onclick="moverMes(1)" style="font-size:18px;width:36px;height:36px">›</button>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
+          <select id="selMes" onchange="irAMes()" style="width:130px;padding:8px 10px;border-radius:10px;border:2px solid #e7e1d8;font-weight:700">
+            <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+            <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+            <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+            <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+          </select>
+          <input id="selAnio" type="number" value="2026" min="2020" max="2099" onchange="irAMes()"
+            style="width:80px;padding:8px 10px;border-radius:10px;border:2px solid #e7e1d8;font-weight:700;text-align:center">
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar no-print row">
+      <div style="min-width:260px;flex:1">
+        <div class="label">Trabajador para informe mensual</div>
+        <select id="informeTrabajador" onchange="renderInforme()"><option value="">Selecciona trabajador</option></select>
+      </div>
+      <div style="min-width:160px;width:160px">
+        <div class="label">Idioma</div>
+        <select id="informeIdioma" onchange="renderInforme()">
+          <option value="es">Español</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="window.print()">🖨️ Imprimir</button>
+      <button style="background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer" onclick="exportarPDF()">📄 Exportar PDF</button>
+      <button class="btn-soft" onclick="exportarCSV()">📥 CSV</button>
+    </div>
+
+    <div class="card">
+      <div class="info no-print">He dejado el informe con formato serio e imprimible, con firmas, entradas/salidas diarias, incidencias y totales. La parte de firmas la he puesto como espacio de firma manuscrita. Revísalo antes de usarlo en una inspección real, sobre todo si luego quieres que te adapte textos legales exactos o un convenio concreto.</div>
+      <div id="informeContenido"></div>
+    </div>
+  </section>
+
+  <section id="tab-correccion" class="section">
+    <div class="note">⚠️ Si tu Apps Script no soporta todavía borrar o crear fichajes retroactivos, este panel guarda respaldo en local y además intenta enviar la acción al script. Así no pierdes trabajo mientras acabas el backend.</div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="title">＋ Añadir fichaje manual</div>
+        <div class="stack">
+          <div><div class="label">Trabajador</div><select id="corrTrabajador"></select></div>
+          <div><div class="label">Tipo</div><select id="corrTipo"><option value="entrada">🟢 Entrada</option><option value="salida">🔴 Salida</option></select></div>
+          <div><div class="label">Fecha</div><input id="corrFecha" type="date"></div>
+          <div><div class="label">Hora</div><input id="corrHora" type="time"></div>
+          <div><div class="label">Observación</div><input id="corrObs" placeholder="Ej: Olvido de fichaje"></div>
+          <button class="btn-primary" onclick="guardarCorreccionManual()">✓ Guardar fichaje</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">📅 Registrar día completo</div>
+        <div class="small" style="margin-bottom:10px">Si el trabajador no fichó nada ese día.</div>
+        <div class="stack">
+          <div><div class="label">Trabajador</div><select id="diaTrabajador"></select></div>
+          <div><div class="label">Fecha</div><input id="diaFecha" type="date"></div>
+          <div><div class="label">Hora entrada</div><input id="diaEntrada" type="time" value="07:00"></div>
+          <div><div class="label">Hora salida</div><input id="diaSalida" type="time" value="14:00"></div>
+          <div><div class="label">Observación</div><input id="diaObs" placeholder="Ej: Jornada cargada por administración"></div>
+          <button class="btn-amber" onclick="guardarDiaCompleto()">📅 Guardar día completo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="title">🗑 Borrar fichaje suelto</div>
+      <div class="row" style="margin-bottom:10px">
+        <div style="min-width:220px;flex:1">
+          <div class="label">Filtrar por trabajador</div>
+          <select id="borrarTrabajador" onchange="renderBorrables()"></select>
+        </div>
+        <div style="width:180px">
+          <div class="label">Fecha</div>
+          <input id="borrarFecha" type="date" onchange="renderBorrables()">
+        </div>
+        <button class="btn-soft" onclick="limpiarFiltroBorrado()">Limpiar</button>
+      </div>
+      <div id="listaBorrables" class="list"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="title">Resumen de correcciones</div>
+      <div id="estadoCorreccion" class="small">Sin acciones todavía.</div>
+    </div>
+  </section>
+
+  <section id="tab-personal" class="section">
+    <div class="grid2">
+      <div class="card">
+        <div class="title">＋ Añadir trabajador</div>
+        <div class="stack">
+          <div><div class="label">Nombre completo</div><input id="nuevoNombre" placeholder="Ej: Juan García López"></div>
+          <div><div class="label">DNI</div><input id="nuevoDni" placeholder="Ej: 12345678A"></div>
+          <div><div class="label">PIN de 4 dígitos</div><input id="nuevoPin" placeholder="Ej: 1234"></div>
+          <div><div class="label">Tipo de contrato</div><select id="nuevoContrato"><option>Fijo discontinuo</option><option>Temporal</option><option>Jornada parcial</option><option>Indefinido</option></select></div>
+          <div><div class="label">Horas jornada</div><select id="nuevaJornada"><option>7 horas</option><option>8 horas</option><option>6 horas</option></select></div>
+          <div><div class="label">Teléfono WhatsApp (con prefijo, ej: 34612345678)</div><input id="nuevoTelefono" placeholder="34612345678"></div>
+          <div><div class="label">CallMeBot API Key</div><input id="nuevoApiKey" placeholder="Pega aquí tu API key de CallMeBot"></div>
+          <button class="btn-primary" onclick="guardarTrabajadorLocal()">✓ Guardar trabajador</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title">Estado</div>
+        <div class="small">Los trabajadores añadidos aquí se guardan en local y además se intentan mandar al Apps Script para que te sirva ya como panel único.</div>
+        <div id="estadoPersonal" class="small" style="margin-top:10px">Sin cambios todavía.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div id="personalLista"></div>
+    </div>
+  </section>
+
+  <section id="tab-config" class="section">
+    <div class="stack">
+      <div class="card">
+        <div class="title">🏡 Nombre de la finca</div>
+        <div class="small">Aparece en el kiosco y en los informes.</div>
+        <div style="margin-top:10px"><input id="cfgFinca" placeholder="Finca La Tala"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">🔐 PIN de administrador</div>
+        <div class="small">Para acceder a este panel y al kiosco.</div>
+        <div style="margin-top:10px"><input id="cfgPin" placeholder="Nuevo PIN (4-6 dígitos)"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">🧾 Datos del empleador</div>
+        <div class="small">Para el informe mensual imprimible.</div>
+        <div class="stack" style="margin-top:10px">
+          <div><div class="label">Nombre o razón social</div><input id="cfgEmpNombre" placeholder="Empresa o empleador"></div>
+          <div><div class="label">NIF/CIF</div><input id="cfgEmpNif" placeholder="B12345678 / 12345678A"></div>
+          <div><div class="label">Nombre firmante empresa</div><input id="cfgEmpFirmante" placeholder="Tu nombre y apellidos"></div>
+          <div><div class="label">DNI firmante empresa</div><input id="cfgEmpFirmanteDni" placeholder="12345678A"></div>
+          <div><div class="label">CCC Seguridad Social</div><input id="cfgEmpCCC" placeholder="30-123456789-00"></div>
+          <div><div class="label">Centro de trabajo</div><input id="cfgCentro" placeholder="Finca La Tala · Murcia"></div>
+          <div><div class="label">Observación legal pie de informe</div><textarea id="cfgLegal" rows="3" placeholder="Registros conservados durante 4 años..."></textarea></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">📱 WhatsApp notificaciones (administrador)</div>
+        <div class="small">Tu teléfono y API key de CallMeBot para recibir avisos de fichajes.</div>
+        <div class="stack" style="margin-top:10px">
+          <div><div class="label">Tu teléfono WhatsApp (con prefijo, ej: 34612345678)</div><input id="cfgAdminTel" placeholder="34612345678"></div>
+          <div><div class="label">Tu CallMeBot API Key</div><input id="cfgAdminKey" placeholder="Pega aquí tu API key"></div>
+          <div class="info" style="margin:0">Para obtener tu API key: envía <strong>I allow callmebot to send me messages</strong> al +34 621 34 22 27 por WhatsApp. En unos minutos recibirás tu key.</div>
+          <div style="margin-top:10px"><div class="label">Hora del aviso WhatsApp (0-23, ej: 7 = las 7:00)</div><input id="cfgHoraAviso" type="number" min="0" max="23" placeholder="7" style="width:100px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">🔗 URL del Google Apps Script</div>
+        <div class="small">La misma URL que usa la tablet para sincronizar.</div>
+        <div style="margin-top:10px"><input id="cfgScript" placeholder="https://script.google.com/macros/s/.../exec"></div>
+        <div class="small" style="margin-top:10px">URL actual: <span id="cfgActualUrl"></span></div>
+      </div>
+
+      <div class="card">
+        <button class="btn-primary" onclick="guardarConfig()">✓ Guardar configuración</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+var DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5bVyZL6fQTDoCIx6R4nkvge-aMiNdbG136t31ysjqhFwtDTyx3mvlYxjDUBM3s3_FIg/exec";
+var cfg = JSON.parse(localStorage.getItem('finca_tala_config') || '{}');
+var SCRIPT_URL = cfg.scriptUrl || DEFAULT_SCRIPT_URL;
+var fichajes = [];
+var trabajadoresScript = [];
+var trabajadoresLocal = JSON.parse(localStorage.getItem('finca_tala_trabajadores_local') || '[]');
+var correccionesLocal = JSON.parse(localStorage.getItem('finca_tala_correcciones_local') || '[]');
+var borradosLocal = JSON.parse(localStorage.getItem('finca_tala_borrados_local') || '[]');
+var mesActual = new Date();
+var cargando = false;
+var ultimoModoLista = 'Todos';
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function escapeHtml(str){ return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function toISODate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function text(v, fallback){ return (v == null || v === '') ? (fallback || '') : String(v); }
+function normalizarDNI(v){ return String(v || '').trim().toUpperCase(); }
+function nombreTrab(f){ return text(f.trabajadorNombre || f.nombre || f.trabajador, '—'); }
+function fichaId(f){ return text(f.id || f._id || [nombreTrab(f), text(f.tipo,''), text(f.fecha,''), text(f.hora,''), text(f.timestamp,'')].join('|')); }
+function estaBorrado(f){ return borradosLocal.indexOf(fichaId(f)) !== -1; }
+function guardarLS(){
+  localStorage.setItem('finca_tala_config', JSON.stringify(cfg));
+  localStorage.setItem('finca_tala_trabajadores_local', JSON.stringify(trabajadoresLocal));
+  localStorage.setItem('finca_tala_correcciones_local', JSON.stringify(correccionesLocal));
+  localStorage.setItem('finca_tala_borrados_local', JSON.stringify(borradosLocal));
+}
+function parseFechaFlexible(valor){
+  var s = String(valor || '').trim();
+  if(!s) return null;
+  s = s.replace(/\s+/g, ' ').replace(',', '');
+
+  var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if(mIso){
+    return new Date(Number(mIso[1]), Number(mIso[2]) - 1, Number(mIso[3]), Number(mIso[4]||0), Number(mIso[5]||0), Number(mIso[6]||0));
+  }
+
+  var mLat = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if(mLat){
+    var a = Number(mLat[3]), b = Number(mLat[2]) - 1, c = Number(mLat[1]);
+    return new Date(a, b, c, Number(mLat[4]||0), Number(mLat[5]||0), Number(mLat[6]||0));
+  }
+
+  var d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function getTimestamp(f){
+  if(f && f.fecha && f.hora){
+    var fechaTxt = String(f.fecha || '').trim();
+    var horaTxt = String(f.hora || '').trim().slice(0,5);
+    var mLat = fechaTxt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(mLat){
+      var hm = horaTxt.match(/^(\d{1,2}):(\d{2})$/);
+      if(hm){
+        return new Date(Number(mLat[3]), Number(mLat[2])-1, Number(mLat[1]), Number(hm[1]), Number(hm[2]), 0, 0);
+      }
+    }
+    var d1 = parseFechaFlexible(fechaTxt + ' ' + horaTxt);
+    if(d1 && !isNaN(d1.getTime())) return d1;
+  }
+  if(f && f.fecha){
+    var d2 = parseFechaFlexible(f.fecha);
+    if(d2 && !isNaN(d2.getTime())){
+      if(f && f.hora){
+        var h = String(f.hora || '').trim().match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+        if(h) d2.setHours(Number(h[1]||0), Number(h[2]||0), Number(h[3]||0), 0);
+      }
+      return d2;
+    }
+  }
+  if(f && f.timestamp){
+    var ts = String(f.timestamp || '').trim();
+    var mTs = ts.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(mTs) return new Date(Number(mTs[1]), Number(mTs[2])-1, Number(mTs[3]), Number(mTs[4]), Number(mTs[5]), Number(mTs[6]||0));
+    var d3 = parseFechaFlexible(ts);
+    if(d3 && !isNaN(d3.getTime())) return d3;
+  }
+  return null;
+}
+function formatearFecha(v){
+  var d = v instanceof Date ? v : new Date(v);
+  if(!isNaN(d.getTime())) return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+  return String(v || '');
+}
+function formatearHora(v){
+  if(v instanceof Date && !isNaN(v.getTime())){
+    return pad(v.getHours())+':'+pad(v.getMinutes());
+  }
+  var d = new Date(v);
+  if(!isNaN(d.getTime())){
+    return pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  var s = String(v || '');
+  return s.indexOf(':') !== -1 ? s.slice(0,5) : s;
+}
+function fechaKeyFromFichaje(f){
+  var d = getTimestamp(f);
+  return d ? toISODate(d) : text(f.fecha,'');
+}
+function deepClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+function setBtn(estado){
+  var b=document.getElementById('btnActualizar');
+  var t=document.getElementById('btnActualizarTxt');
+  b.classList.remove('idle','loading','ok');
+  if(estado === 'loading'){
+    b.classList.add('loading');
+    b.disabled = true;
+    t.textContent = 'Actualizando';
+  }else if(estado === 'ok'){
+    b.classList.add('ok');
+    b.disabled = false;
+    t.textContent = 'Actualizado';
+    setTimeout(function(){ setBtn('idle'); }, 1200);
+  }else{
+    b.classList.add('idle');
+    b.disabled = false;
+    t.textContent = 'Actualizar';
+  }
+}
+
+function abrirTab(tab){
+  Array.prototype.forEach.call(document.querySelectorAll('.section'), function(el){ el.classList.remove('active'); });
+  document.getElementById('tab-'+tab).classList.add('active');
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function(el){ el.classList.remove('active'); });
+  document.getElementById('tabBtn-'+tab).classList.add('active');
+  if(tab==='informe') renderInforme();
+  if(tab==='personal') renderPersonal();
+  if(tab==='correccion') renderBorrables();
+  if(tab==='config') renderConfig();
+}
+
+function combinedTrabajadores(){
+  var map = {};
+  var arr = [];
+  function pushTrab(item, source){
+    var nombre = String(item && item.nombre || '').trim();
+    if(!nombre) return;
+    if(!map[nombre]){
+      map[nombre] = {
+        nombre:nombre,
+        dni: normalizarDNI(item.dni || ''),
+        pin: text(item.pin,''),
+        activo: text(item.activo,'si'),
+        contrato: text(item.contrato,''),
+        jornada: text(item.jornada,''),
+        source: source
+      };
+      arr.push(map[nombre]);
+    }else{
+      var target = map[nombre];
+      if(!target.dni && item.dni) target.dni = normalizarDNI(item.dni);
+      if(!target.pin && item.pin) target.pin = item.pin;
+      if((target.activo === 'si' || !target.activo) && item.activo) target.activo = item.activo;
+      if(!target.contrato && item.contrato) target.contrato = item.contrato;
+      if(!target.jornada && item.jornada) target.jornada = item.jornada;
+    }
+  }
+  var borradosT = JSON.parse(localStorage.getItem('finca_tala_trabajadores_borrados') || '[]');
+  trabajadoresScript.forEach(function(t){
+    if(borradosT.indexOf(t.nombre) === -1) pushTrab(t, 'script');
+  });
+  trabajadoresLocal.forEach(function(t){ pushTrab(t, 'local'); });
+  return arr.sort(function(a,b){ return a.nombre.localeCompare(b.nombre, 'es'); });
+}
+
+function cargarSelects(){
+  var lista = combinedTrabajadores();
+  var htmlTodos = '<option value="">Todos</option>';
+  var htmlSolo = '<option value="">Selecciona</option>';
+  lista.forEach(function(t){
+    var label = escapeHtml(t.nombre + (t.dni ? ' · ' + t.dni : ''));
+    var val = escapeHtml(t.nombre);
+    htmlTodos += '<option value="'+val+'">'+label+'</option>';
+    htmlSolo += '<option value="'+val+'">'+label+'</option>';
+  });
+  document.getElementById('filtroTrabajador').innerHTML = htmlTodos;
+  document.getElementById('corrTrabajador').innerHTML = htmlSolo;
+  document.getElementById('diaTrabajador').innerHTML = htmlSolo;
+  document.getElementById('borrarTrabajador').innerHTML = htmlTodos;
+  document.getElementById('informeTrabajador').innerHTML = htmlSolo;
+}
+
+function combinarFichajes(){
+  var remotos = fichajes.filter(function(f){ return !estaBorrado(f); });
+  var locales = correccionesLocal.filter(function(c){ return c && c._visible !== false; }).map(function(c){
+    return {
+      id: c.id,
+      trabajador: c.trabajador,
+      trabajadorNombre: c.trabajador,
+      tipo: c.tipo,
+      fecha: c.fecha,
+      hora: c.hora,
+      timestamp: c.timestamp,
+      dispositivo: c.dispositivo || 'admin',
+      origen: c.origen || 'local',
+      observacion: c.observacion || ''
+    };
+  });
+
+  // Deduplicar: si un fichaje local ya existe en remotos (misma persona, fecha, hora, tipo), no lo añadimos
+  function claveDedup(f){
+    var ts = getTimestamp(f);
+    var fechaStr = ts ? toISODate(ts) : String(f.fecha||'');
+    var horaStr = ts ? pad(ts.getHours())+':'+pad(ts.getMinutes()) : String(f.hora||'').slice(0,5);
+    return [nombreTrab(f), fechaStr, horaStr, String(f.tipo||'').toLowerCase()].join('|');
+  }
+  var clavesRemotas = {};
+  remotos.forEach(function(f){ clavesRemotas[claveDedup(f)] = true; });
+  var localesSinDuplicar = locales.filter(function(f){ return !clavesRemotas[claveDedup(f)]; });
+
+  var merged = remotos.concat(localesSinDuplicar);
+  merged.sort(function(a,b){
+    var da = getTimestamp(a), db = getTimestamp(b);
+    return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+  });
+  return merged;
+}
+
+function filtrarLista(base){
+  var fecha = document.getElementById('filtroFecha').value;
+  var trab = document.getElementById('filtroTrabajador').value;
+  var mesEl = document.getElementById('filtroMes');
+  var anioEl = document.getElementById('filtroAnio');
+  var mes = mesEl && mesEl.value !== '' ? parseInt(mesEl.value) : null;
+  var anio = anioEl && anioEl.value ? parseInt(anioEl.value) : null;
+  return base.filter(function(f){
+    var okFecha = !fecha || fechaKeyFromFichaje(f) === fecha;
+    var okTrab = !trab || nombreTrab(f) === trab;
+    var okMes = true;
+    if(!fecha && mes !== null && anio !== null){
+      var d = getTimestamp(f);
+      okMes = d && d.getMonth() === mes && d.getFullYear() === anio;
+    }
+    return okFecha && okTrab && okMes;
+  });
+}
+
+function filtrarHoy(){
+  var hoy = new Date();
+  document.getElementById('filtroFecha').value = toISODate(hoy);
+  ultimoModoLista = 'Hoy';
+  renderFichajes();
+}
+
+function limpiarFiltros(){
+  document.getElementById('filtroFecha').value = '';
+  document.getElementById('filtroTrabajador').value = '';
+  var mesEl = document.getElementById('filtroMes');
+  var anioEl = document.getElementById('filtroAnio');
+  if(mesEl) mesEl.value = '';
+  if(anioEl) anioEl.value = '';
+  ultimoModoLista = 'Todos';
+  renderFichajes();
+}
+
+function analizarEventosDia(eventosDia){
+  var eventos = (eventosDia || []).slice().sort(function(a,b){ return a.fecha - b.fecha; });
+  var periodos = [];
+  var incidencias = [];
+  var entradaAbierta = null;
+  var ultimoEvento = null;
+
+  eventos.forEach(function(ev){
+    var tipo = String(ev.tipo || '').toLowerCase();
+    var ms = ev.fecha ? ev.fecha.getTime() : 0;
+
+    if(ultimoEvento && ultimoEvento.tipo === tipo && ultimoEvento.ms === ms){
+      incidencias.push('Duplicado ' + (tipo.indexOf('entrada') !== -1 ? 'de entrada' : (tipo.indexOf('salida') !== -1 ? 'de salida' : 'de fichaje')));
+      return;
+    }
+
+    if(tipo.indexOf('entrada') !== -1){
+      if(entradaAbierta){
+        incidencias.push('Entrada sin salida previa');
+        return;
+      }
+      entradaAbierta = ev.fecha;
+    }else if(tipo.indexOf('salida') !== -1){
+      if(!entradaAbierta){
+        incidencias.push('Salida sin entrada previa');
+        return;
+      }
+      var diff = Math.round((ev.fecha - entradaAbierta) / 60000);
+      if(diff > 0 && diff < 1440){
+        periodos.push({entrada: new Date(entradaAbierta), salida: new Date(ev.fecha), minutos: diff});
+      }else{
+        incidencias.push('Intervalo inválido');
+      }
+      entradaAbierta = null;
+    }
+
+    ultimoEvento = {tipo: tipo, ms: ms};
+  });
+
+  if(entradaAbierta){
+    incidencias.push('Entrada sin salida');
+  }
+
+  var minutos = periodos.reduce(function(acc, p){ return acc + p.minutos; }, 0);
+  return { periodos: periodos, incidencias: incidencias, minutos: minutos };
+}
+
+function calcularMinutosMes(listaBase, trabajadorFiltro){
+  var now = new Date();
+  var porDiaTrab = {};
+  listaBase.forEach(function(f){
+    var d = getTimestamp(f);
+    if(!d) return;
+    if(d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()) return;
+    if(trabajadorFiltro && nombreTrab(f) !== trabajadorFiltro) return;
+    var key = nombreTrab(f) + '__' + toISODate(d);
+    if(!porDiaTrab[key]) porDiaTrab[key] = [];
+    porDiaTrab[key].push({
+      tipo: String(f.tipo || '').toLowerCase(),
+      fecha: d,
+      observacion: f.observacion || ''
+    });
+  });
+
+  var minutos = 0;
+  Object.keys(porDiaTrab).forEach(function(key){
+    minutos += analizarEventosDia(porDiaTrab[key]).minutos;
+  });
+  return minutos;
+}
+
+function actualizarKPIs(listaTotal, listaFiltrada){
+  var now = new Date();
+  var hoyKey = toISODate(now);
+  var fechaFiltro = document.getElementById('filtroFecha').value;
+  var trabajadorFiltro = document.getElementById('filtroTrabajador').value;
+  var diasMap = {};
+  var hoyCount = 0;
+
+  listaTotal.forEach(function(f){
+    var d = getTimestamp(f);
+    if(!d) return;
+    var key = toISODate(d);
+    if(key === hoyKey) hoyCount++;
+    if(d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()){
+      if(!trabajadorFiltro || nombreTrab(f) === trabajadorFiltro){
+        diasMap[key] = true;
+      }
+    }
+  });
+
+  var modoLbl = 'Fichajes de hoy';
+  var primerValor = hoyCount;
+  if(trabajadorFiltro || fechaFiltro){
+    modoLbl = 'Fichajes filtrados';
+    primerValor = listaFiltrada.length;
+  } else if((ultimoModoLista || 'Todos') === 'Todos'){
+    modoLbl = 'Fichajes totales';
+    primerValor = listaTotal.length;
+  }
+
+  var minutos = calcularMinutosMes(listaTotal, trabajadorFiltro);
+
+  document.getElementById('kpiHoy').textContent = primerValor;
+  document.getElementById('kpiHoyLbl').textContent = modoLbl;
+  document.getElementById('kpiDias').textContent = Object.keys(diasMap).length;
+  document.getElementById('kpiHoras').textContent = Math.floor(minutos/60) + 'h ' + pad(minutos%60) + 'm';
+}
+
+function renderAvisoSinFichar(){
+  var hoy = toISODate(new Date());
+  var trabajadores = combinedTrabajadores().filter(function(t){ return (t.activo || 'si') === 'si'; });
+  if(!trabajadores.length){ document.getElementById('avisoSinFichar').style.display='none'; return; }
+
+  var fichadosHoy = {};
+  combinarFichajes().forEach(function(f){
+    if(fechaKeyFromFichaje(f) === hoy) fichadosHoy[nombreTrab(f)] = true;
+  });
+
+  var sinFichar = trabajadores.filter(function(t){ return !fichadosHoy[t.nombre]; });
+  var conFichar = trabajadores.filter(function(t){ return fichadosHoy[t.nombre]; });
+  var el = document.getElementById('avisoSinFichar');
+
+  if(sinFichar.length === 0){
+    el.style.display = 'block';
+    el.innerHTML =
+      '<div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px">'+
+        '<span style="font-size:24px">✅</span>'+
+        '<div>'+
+          '<div style="font-weight:900;font-size:14px;color:#2e7d32">Todos los trabajadores han fichado hoy</div>'+
+          '<div style="font-size:12px;color:#4a7a50;margin-top:2px">'+conFichar.map(function(t){ return t.nombre.split(' ')[0]; }).join(', ')+'</div>'+
+        '</div>'+
+      '</div>';
+  } else {
+    el.style.display = 'block';
+    var nombres = sinFichar.map(function(t){
+      return '<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ffb74d;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;color:#e65100">'+
+        '<span style="width:8px;height:8px;border-radius:50%;background:#ff9800;display:inline-block"></span>'+
+        escapeHtml(t.nombre)+
+      '</span>';
+    }).join(' ');
+    el.innerHTML =
+      '<div style="background:#fff8e1;border:1px solid #ffb74d;border-radius:14px;padding:14px 16px">'+
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+          '<span style="font-size:22px">⚠️</span>'+
+          '<div style="font-weight:900;font-size:14px;color:#e65100">'+sinFichar.length+' trabajador'+(sinFichar.length>1?'es':'')+' sin fichar hoy — '+hoy.split('-').reverse().join('/')+'</div>'+
+        '</div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">'+nombres+'</div>'+
+        (conFichar.length > 0 ?
+          '<div style="margin-top:10px;font-size:11px;color:#8a7a50;font-weight:700">✅ Sí han fichado: '+conFichar.map(function(t){ return t.nombre.split(' ')[0]; }).join(', ')+'</div>'
+          : '')+
+      '</div>';
+  }
+}
+
+function renderFichajes(){
+  var base = combinarFichajes();
+  var lista = filtrarLista(base);
+  actualizarKPIs(base, lista);
+  var fecha = document.getElementById('filtroFecha').value;
+  document.getElementById('txtModoLista').textContent = fecha ? 'Hoy / fecha filtrada' : (ultimoModoLista || 'Todos');
+  document.getElementById('badgeFichajes').textContent = lista.length;
+  var cont = document.getElementById('listaFichajes');
+  if(!lista.length){
+    cont.innerHTML = '<div class="centerEmpty">No hay fichajes con esos filtros.</div>';
+    document.getElementById('estadoFichajes').textContent = 'Sin resultados';
+    return;
+  }
+  var html = '';
+  lista.slice(0,120).forEach(function(f){
+    var tipo = String(f.tipo || '').toLowerCase();
+    var entrada = tipo.indexOf('entrada') !== -1;
+    var fechaTxt = formatearFecha(getTimestamp(f) || f.fecha);
+    var horaTxt = formatearHora(getTimestamp(f) || f.hora);
+    var meta = fechaTxt + ' · ' + (entrada ? 'Entrada' : 'Salida');
+    if(f.dispositivo) meta += ' · ' + escapeHtml(f.dispositivo);
+    if(f.observacion) meta += ' · ' + escapeHtml(f.observacion);
+    html += '<div class="item"><div class="dot '+(entrada?'in':'out')+'">'+(entrada?'🟢':'🔴')+'</div><div><div class="name">'+escapeHtml(nombreTrab(f))+'</div><div class="meta">'+meta+'</div></div><div class="time '+(entrada?'in':'out')+'">'+escapeHtml(horaTxt)+'</div></div>';
+  });
+  cont.innerHTML = html;
+  document.getElementById('estadoFichajes').textContent = 'Mostrando ' + lista.length + ' fichajes';
+  renderAvisoSinFichar();
+}
+
+function renderPersonal(){
+  var list = combinedTrabajadores();
+  var el = document.getElementById('personalLista');
+  if(!list.length){
+    el.innerHTML = '<div class="centerEmpty"><span class="bigIcon">👷</span>Sin trabajadores</div>';
+    return;
+  }
+  var rows = '';
+  list.forEach(function(t){
+    var n = escapeJs(t.nombre);
+    rows += '<tr>' +
+      '<td><strong>' + escapeHtml(t.nombre) + '</strong></td>' +
+      '<td>' + escapeHtml(t.dni || '') + '</td>' +
+      '<td>' + escapeHtml(t.pin || '') + '</td>' +
+      '<td>' + escapeHtml(t.contrato || '') + '</td>' +
+      '<td>' + escapeHtml(t.jornada || '') + '</td>' +
+      '<td><span class="pill ' + ((t.activo || 'si') === 'si' ? 'pill-ok' : 'pill-no') + '">' + ((t.activo || 'si') === 'si' ? '✅ Activo' : '⛔ Inactivo') + '</span></td>' +
+      '<td class="right" style="display:flex;gap:6px;justify-content:flex-end">' +
+        '<button style="background:' + ((t.activo || 'si') === 'si' ? '#fff3e0;color:#e65100' : '#e8f5e9;color:#2e7d32') + ';border:none;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer" onclick="toggleActivoTrabajador(\'' + n + '\')">' + ((t.activo || 'si') === 'si' ? '⛔ Desactivar' : '✅ Activar') + '</button>' +
+        '<button style="background:#e3f2fd;color:#1565c0;border:none;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer" onclick="editarTrabajador(\'' + n + '\')">✏️ Editar</button>' +
+        '<button class="btn-danger" onclick="borrarTrabajador(\'' + n + '\')">🗑 Borrar</button>' +
+      '</td>' +
+    '</tr>';
+  });
+  el.innerHTML = '<div class="title">Trabajadores <span class="badge">' + list.length + '</span></div>' +
+    '<table class="table"><thead><tr>' +
+    '<th>Nombre</th><th>DNI</th><th>PIN</th><th>Contrato</th><th>Jornada</th><th>Activo</th><th class="right">Acciones</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+
+function escapeJs(str){ return String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+function guardarTrabajadorLocal(){
+  var nombre = text(document.getElementById('nuevoNombre').value).trim();
+  var dni = normalizarDNI(document.getElementById('nuevoDni').value);
+  var pin = text(document.getElementById('nuevoPin').value).trim();
+  var contrato = text(document.getElementById('nuevoContrato').value).trim();
+  var jornada = text(document.getElementById('nuevaJornada').value).trim();
+  var telefono = text(document.getElementById('nuevoTelefono').value).trim();
+  var apiKey = text(document.getElementById('nuevoApiKey').value).trim();
+  if(!nombre){ alert('Escribe un nombre'); return; }
+  if(pin && !/^\d{4,6}$/.test(pin)){ alert('El PIN debe tener entre 4 y 6 dígitos'); return; }
+  var idx = trabajadoresLocal.findIndex(function(t){ return t.nombre === nombre; });
+  var item = {nombre:nombre,dni:dni,pin:pin,activo:'si',contrato:contrato,jornada:jornada,telefono:telefono,apiKey:apiKey};
+  if(idx >= 0) trabajadoresLocal[idx] = item; else trabajadoresLocal.push(item);
+  guardarLS();
+  intentarAccionRemota({accion:'guardarTrabajador', trabajador:item});
+  document.getElementById('nuevoNombre').value='';
+  document.getElementById('nuevoDni').value='';
+  document.getElementById('nuevoPin').value='';
+  document.getElementById('nuevoTelefono').value='';
+  document.getElementById('nuevoApiKey').value='';
+  cargarSelects();
+  renderPersonal();
+  document.getElementById('estadoPersonal').textContent = '✓ Trabajador guardado: ' + nombre;
+}
+
+function borrarTrabajador(nombre){
+  if(!confirm('¿Borrar trabajador "'+nombre+'"? Esta acción no se puede deshacer.')) return;
+  // Borrar de local
+  trabajadoresLocal = trabajadoresLocal.filter(function(t){ return t.nombre !== nombre; });
+  // Si viene del script, añadir a lista negra local para ocultarlo
+  var enScript = trabajadoresScript.some(function(t){ return t.nombre === nombre; });
+  if(enScript){
+    var borradosT = JSON.parse(localStorage.getItem('finca_tala_trabajadores_borrados') || '[]');
+    if(borradosT.indexOf(nombre) === -1) borradosT.push(nombre);
+    localStorage.setItem('finca_tala_trabajadores_borrados', JSON.stringify(borradosT));
+  }
+  guardarLS();
+  intentarAccionRemota({accion:'borrarTrabajador', nombre:nombre});
+  cargarSelects();
+  renderPersonal();
+  document.getElementById('estadoPersonal').textContent = '✓ Trabajador borrado: ' + nombre;
+}
+
+function toggleActivoTrabajador(nombre){
+  var list = combinedTrabajadores();
+  var t = list.find(function(x){ return x.nombre === nombre; });
+  if(!t) return;
+  var nuevoEstado = (t.activo || 'si') === 'si' ? 'no' : 'si';
+  var etiqueta = nuevoEstado === 'si' ? 'activado' : 'desactivado';
+  // Actualizar en local
+  var idx = trabajadoresLocal.findIndex(function(x){ return x.nombre === nombre; });
+  if(idx >= 0){
+    trabajadoresLocal[idx].activo = nuevoEstado;
+  } else {
+    var item = Object.assign({}, t, {activo: nuevoEstado});
+    trabajadoresLocal.push(item);
+  }
+  guardarLS();
+  var itemActualizado = Object.assign({}, t, {activo: nuevoEstado});
+  intentarAccionRemota({accion:'guardarTrabajador', trabajador: itemActualizado});
+  renderPersonal();
+  document.getElementById('estadoPersonal').textContent = '✓ Trabajador ' + etiqueta + ': ' + nombre;
+}
+
+function editarTrabajador(nombre){
+  var list = combinedTrabajadores();
+  var t = list.find(function(x){ return x.nombre === nombre; });
+  if(!t) return;
+  // Rellenar el formulario de añadir con los datos actuales
+  document.getElementById('nuevoNombre').value = t.nombre;
+  document.getElementById('nuevoDni').value = t.dni || '';
+  document.getElementById('nuevoPin').value = t.pin || '';
+  // Seleccionar contrato
+  var selC = document.getElementById('nuevoContrato');
+  for(var i=0;i<selC.options.length;i++){
+    if(selC.options[i].value === t.contrato || selC.options[i].text === t.contrato){
+      selC.selectedIndex = i; break;
+    }
+  }
+  // Seleccionar jornada
+  var selJ = document.getElementById('nuevaJornada');
+  for(var j=0;j<selJ.options.length;j++){
+    if(selJ.options[j].value === t.jornada || selJ.options[j].text === t.jornada){
+      selJ.selectedIndex = j; break;
+    }
+  }
+  // Cambiar botón a modo edición
+  document.getElementById('estadoPersonal').textContent = '✏️ Editando: '+nombre+' — modifica los datos y pulsa Guardar trabajador';
+  // Scroll al formulario
+  document.getElementById('nuevoTelefono').value = t.telefono || '';
+  document.getElementById('nuevoApiKey').value = t.apiKey || '';
+  document.getElementById('nuevoNombre').scrollIntoView({behavior:'smooth', block:'center'});
+  document.getElementById('nuevoNombre').focus();
+}
+
+function guardarConfig(){
+  cfg.finca = text(document.getElementById('cfgFinca').value, 'Finca La Tala');
+  cfg.pin = text(document.getElementById('cfgPin').value);
+  cfg.empNombre = text(document.getElementById('cfgEmpNombre').value);
+  cfg.empNif = text(document.getElementById('cfgEmpNif').value);
+  cfg.empFirmante = text(document.getElementById('cfgEmpFirmante').value);
+  cfg.empFirmanteDni = text(document.getElementById('cfgEmpFirmanteDni').value);
+  cfg.empCCC = text(document.getElementById('cfgEmpCCC').value);
+  cfg.centro = text(document.getElementById('cfgCentro').value);
+  cfg.legal = text(document.getElementById('cfgLegal').value, 'La empresa conservará los registros de jornada durante el plazo legal aplicable y estarán a disposición de la persona trabajadora, su representación legal y la Inspección de Trabajo.');
+  cfg.adminTel   = text(document.getElementById('cfgAdminTel').value);
+  cfg.adminKey   = text(document.getElementById('cfgAdminKey').value);
+  cfg.horaAviso  = text(document.getElementById('cfgHoraAviso').value, '7');
+  cfg.scriptUrl = text(document.getElementById('cfgScript').value, DEFAULT_SCRIPT_URL).trim();
+  SCRIPT_URL = cfg.scriptUrl || DEFAULT_SCRIPT_URL;
+  guardarLS();
+  renderConfig();
+  alert('Configuración guardada');
+}
+
+function renderConfig(){
+  document.getElementById('cfgFinca').value = cfg.finca || 'Finca La Tala';
+  document.getElementById('cfgPin').value = cfg.pin || '';
+  document.getElementById('cfgEmpNombre').value = cfg.empNombre || '';
+  document.getElementById('cfgEmpNif').value = cfg.empNif || '34827905V';
+  document.getElementById('cfgEmpFirmante').value = cfg.empFirmante || '';
+  document.getElementById('cfgEmpFirmanteDni').value = cfg.empFirmanteDni || '';
+  document.getElementById('cfgEmpCCC').value = cfg.empCCC || '';
+  document.getElementById('cfgCentro').value = cfg.centro || 'Murcia';
+  document.getElementById('cfgLegal').value = cfg.legal || 'Registro de jornada elaborado en cumplimiento del art. 34.9 del Estatuto de los Trabajadores (Real Decreto-ley 8/2019, de 8 de marzo). La empresa conservará los registros durante 4 años y estarán a disposición de los trabajadores, sus representantes legales y la Inspección de Trabajo y Seguridad Social.';
+  document.getElementById('cfgAdminTel').value  = cfg.adminTel  || '';
+  document.getElementById('cfgAdminKey').value  = cfg.adminKey  || '';
+  document.getElementById('cfgHoraAviso').value = cfg.horaAviso || '7';
+  document.getElementById('cfgAdminTel').value  = cfg.adminTel  || '';
+  document.getElementById('cfgAdminKey').value  = cfg.adminKey  || '';
+  document.getElementById('cfgHoraAviso').value = cfg.horaAviso || '7';
+  document.getElementById('cfgScript').value = SCRIPT_URL;
+  document.getElementById('cfgActualUrl').textContent = SCRIPT_URL;
+}
+
+function crearCorreccionRegistro(trab, tipo, fecha, hora, obs){
+  return {
+    id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    trabajador: trab,
+    tipo: tipo,
+    fecha: fecha,
+    hora: hora,
+    timestamp: fecha + 'T' + hora + ':00',
+    dispositivo: 'admin',
+    origen: 'local',
+    observacion: obs || ''
+  };
+}
+
+function guardarCorreccionManual(){
+  var trab = document.getElementById('corrTrabajador').value;
+  var tipo = document.getElementById('corrTipo').value;
+  var fecha = document.getElementById('corrFecha').value;
+  var hora = document.getElementById('corrHora').value;
+  var obs = document.getElementById('corrObs').value || '';
+  if(!trab || !fecha || !hora){ alert('Completa trabajador, fecha y hora'); return; }
+  var reg = crearCorreccionRegistro(trab, tipo, fecha, hora, obs);
+  correccionesLocal.push(reg);
+  guardarLS();
+  intentarAccionRemota({accion:'guardarFichajeManual', registro:reg});
+  document.getElementById('corrObs').value = '';
+  document.getElementById('estadoCorreccion').textContent = '✓ Fichaje manual guardado: ' + trab + ' · ' + tipo + ' · ' + fecha + ' ' + hora;
+  renderFichajes();
+  renderBorrables();
+}
+
+function guardarDiaCompleto(){
+  var trab = document.getElementById('diaTrabajador').value;
+  var fecha = document.getElementById('diaFecha').value;
+  var he = document.getElementById('diaEntrada').value;
+  var hs = document.getElementById('diaSalida').value;
+  var obs = document.getElementById('diaObs').value || '';
+  if(!trab){ alert('Selecciona un trabajador'); return; }
+  if(!fecha){ alert('Indica la fecha'); return; }
+  if(!he){ alert('Indica la hora de entrada'); return; }
+  if(!hs){ alert('Indica la hora de salida'); return; }
+  if(he >= hs){ alert('La hora de salida debe ser posterior a la de entrada'); return; }
+  var e = crearCorreccionRegistro(trab, 'entrada', fecha, he, obs);
+  var s = crearCorreccionRegistro(trab, 'salida',  fecha, hs, obs);
+  correccionesLocal.push(e, s);
+  guardarLS();
+  intentarAccionRemota({accion:'guardarDiaCompleto', trabajador:trab, fecha:fecha, entrada:he, salida:hs, observacion:obs});
+  document.getElementById('diaObs').value = '';
+  document.getElementById('estadoCorreccion').textContent = '✓ Día completo guardado: ' + trab + ' · ' + fecha + ' · ' + he + ' - ' + hs;
+  renderFichajes();
+  renderBorrables();
+}
+
+function limpiarFiltroBorrado(){
+  document.getElementById('borrarTrabajador').value = '';
+  document.getElementById('borrarFecha').value = '';
+  renderBorrables();
+}
+
+function renderBorrables(){
+  var trab = document.getElementById('borrarTrabajador').value;
+  var fecha = document.getElementById('borrarFecha').value;
+  var lista = combinarFichajes().filter(function(f){
+    var okTrab = !trab || nombreTrab(f) === trab;
+    var okFecha = !fecha || fechaKeyFromFichaje(f) === fecha;
+    return okTrab && okFecha;
+  });
+  var el = document.getElementById('listaBorrables');
+  if(!lista.length){
+    el.innerHTML = '<div class="centerEmpty">No hay fichajes para borrar con esos filtros.</div>';
+    return;
+  }
+  var html = '';
+  lista.slice(0,100).forEach(function(f){
+    var tipo = String(f.tipo || '').toLowerCase();
+    var entrada = tipo.indexOf('entrada') !== -1;
+    html += '<div class="item with-actions" style="grid-template-columns:42px 1fr auto auto auto">' +
+      '<div class="dot '+(entrada?'in':'out')+'">'+(entrada?'🟢':'🔴')+'</div>' +
+      '<div><div class="name">'+escapeHtml(nombreTrab(f))+'</div><div class="meta">'+escapeHtml(formatearFecha(getTimestamp(f) || f.fecha))+' · '+escapeHtml(formatearHora(getTimestamp(f) || f.hora))+' · '+escapeHtml(tipo || 'registro')+(f.dispositivo ? ' · ' + escapeHtml(f.dispositivo) : '')+(f.observacion ? ' · '+escapeHtml(f.observacion) : '')+'</div></div>' +
+      '<div class="time '+(entrada?'in':'out')+'">'+escapeHtml(formatearHora(getTimestamp(f) || f.hora))+'</div>' +
+      '<button style="background:#e3f2fd;color:#1565c0;border:none;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer" onclick="abrirEditar(\''+escapeJs(fichaId(f))+'\')">✏️ Editar</button>' +
+      '<button class="btn-danger" onclick="borrarFichaje(\''+escapeJs(fichaId(f))+'\')">🗑 Borrar</button>' +
+    '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function abrirEditar(id){
+  var lista = combinarFichajes();
+  var f = lista.find(function(x){ return fichaId(x) === id; });
+  if(!f){ alert('Fichaje no encontrado'); return; }
+  var ts = getTimestamp(f);
+  document.getElementById('editId').value = id;
+  document.getElementById('editNombre').textContent = nombreTrab(f);
+  document.getElementById('editTipo').textContent = String(f.tipo||'').indexOf('entrada') !== -1 ? '🟢 Entrada' : '🔴 Salida';
+  document.getElementById('editFecha').value = ts ? toISODate(ts) : (f.fecha || '');
+  document.getElementById('editHora').value = ts ? pad(ts.getHours())+':'+pad(ts.getMinutes()) : (String(f.hora||'').slice(0,5));
+  document.getElementById('editObs').value = f.observacion || '';
+  var modal = document.getElementById('modalEditar');
+  modal.style.display = 'flex';
+}
+
+function cerrarEditar(){
+  document.getElementById('modalEditar').style.display = 'none';
+}
+
+function guardarEdicion(){
+  var id = document.getElementById('editId').value;
+  var fecha = document.getElementById('editFecha').value;
+  var hora = document.getElementById('editHora').value;
+  var obs = document.getElementById('editObs').value;
+  if(!fecha || !hora){ alert('Completa fecha y hora'); return; }
+
+  // Buscar en correcciones locales
+  var idxLocal = correccionesLocal.findIndex(function(c){ return c.id === id; });
+  if(idxLocal >= 0){
+    correccionesLocal[idxLocal].fecha = fecha;
+    correccionesLocal[idxLocal].hora = hora;
+    correccionesLocal[idxLocal].timestamp = fecha + 'T' + hora + ':00';
+    correccionesLocal[idxLocal].observacion = obs;
+    guardarLS();
+    intentarAccionRemota({accion:'editarFichaje', id:id, fecha:fecha, hora:hora, observacion:obs});
+    cerrarEditar();
+    document.getElementById('estadoCorreccion').textContent = '✓ Fichaje editado correctamente';
+    renderFichajes();
+    renderBorrables();
+    renderInforme();
+    return;
+  }
+
+  // Si es remoto: borrar el original y crear uno nuevo corregido
+  var lista = combinarFichajes();
+  var f = lista.find(function(x){ return fichaId(x) === id; });
+  if(!f){ alert('Fichaje no encontrado'); return; }
+  if(!confirm('Este fichaje viene del servidor. Se borrará el original y se creará uno nuevo con la hora corregida. ¿Continuar?')) return;
+
+  // Marcar original como borrado
+  if(borradosLocal.indexOf(id) === -1) borradosLocal.push(id);
+  // Crear nuevo local con datos corregidos
+  var nuevo = crearCorreccionRegistro(nombreTrab(f), String(f.tipo||'').toLowerCase(), fecha, hora, obs);
+  correccionesLocal.push(nuevo);
+  guardarLS();
+  intentarAccionRemota({accion:'borrarFichaje', id:id});
+  intentarAccionRemota({accion:'guardarFichajeManual', registro:nuevo});
+  cerrarEditar();
+  document.getElementById('estadoCorreccion').textContent = '✓ Fichaje editado correctamente';
+  renderFichajes();
+  renderBorrables();
+  renderInforme();
+}
+
+function borrarFichaje(id){
+  if(!confirm('¿Borrar este fichaje?')) return;
+  var idxLocal = correccionesLocal.findIndex(function(c){ return c.id === id; });
+  if(idxLocal >= 0){
+    correccionesLocal.splice(idxLocal, 1);
+  }else if(borradosLocal.indexOf(id) === -1){
+    borradosLocal.push(id);
+  }
+  guardarLS();
+  intentarAccionRemota({accion:'borrarFichaje', id:id});
+  document.getElementById('estadoCorreccion').textContent = '✓ Fichaje borrado';
+  renderFichajes();
+  renderBorrables();
+  renderInforme();
+}
+
+function moverMes(delta){
+  mesActual.setMonth(mesActual.getMonth() + delta);
+  sincronizarSelectoresMes();
+  renderInforme();
+}
+
+function irAMes(){
+  var m = parseInt(document.getElementById('selMes').value);
+  var a = parseInt(document.getElementById('selAnio').value);
+  if(!isNaN(m) && !isNaN(a)){
+    mesActual = new Date(a, m, 1);
+    renderInforme();
+  }
+}
+
+function sincronizarSelectoresMes(){
+  var selM = document.getElementById('selMes');
+  var selA = document.getElementById('selAnio');
+  if(selM) selM.value = mesActual.getMonth();
+  if(selA) selA.value = mesActual.getFullYear();
+}
+
+function exportarPDF(){
+  var sel = document.getElementById('informeTrabajador').value;
+  var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var mes = mesActual.getMonth(), anio = mesActual.getFullYear();
+  var nombre = sel ? sel.replace(/\s+/g,'_') : 'informe';
+  var filename = 'Registro_Jornada_' + nombre + '_' + meses[mes] + '_' + anio + '.pdf';
+  var el = document.getElementById('informeContenido');
+  if(!el || !el.innerHTML.trim()){
+    alert('Genera primero el informe seleccionando un trabajador');
+    return;
+  }
+  var btn = document.querySelector('[onclick="exportarPDF()"]');
+  if(btn){ btn.textContent = '⏳ Generando PDF...'; btn.disabled = true; }
+  var opt = {
+    margin: [10, 12, 10, 12],
+    filename: filename,
+    image: { type:'jpeg', quality:0.97 },
+    html2canvas: { scale:2, useCORS:true, logging:false },
+    jsPDF: { unit:'mm', format:'a4', orientation:'landscape' },
+    pagebreak: { mode:['avoid-all','css'] }
+  };
+  html2pdf().set(opt).from(el).save().then(function(){
+    if(btn){ btn.innerHTML = '📄 Exportar PDF'; btn.disabled = false; }
+  }).catch(function(){
+    if(btn){ btn.innerHTML = '📄 Exportar PDF'; btn.disabled = false; }
+    alert('Error al generar PDF. Usa el botón Imprimir y selecciona "Guardar como PDF".');
+  });
+}
+
+function exportarCSV(){
+  var rows = ['Trabajador,DNI,Tipo,Fecha,Hora,Dispositivo,Observación'];
+  combinarFichajes().forEach(function(f){
+    var trab = combinedTrabajadores().find(function(t){ return t.nombre === nombreTrab(f); }) || {};
+    rows.push([
+      nombreTrab(f),
+      trab.dni || '',
+      text(f.tipo,''),
+      formatearFecha(getTimestamp(f) || f.fecha),
+      formatearHora(getTimestamp(f) || f.hora),
+      text(f.dispositivo,''),
+      text(f.observacion,'')
+    ].map(function(v){ return '"' + String(v).replace(/"/g,'""') + '"'; }).join(','));
+  });
+  var blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fichajes_finca_tala.csv';
+  a.click();
+}
+
+function fichajesUnicosParaInforme(nombre, mes, anio){
+  var seen = {};
+  return combinarFichajes().filter(function(f){
+    var d = getTimestamp(f);
+    if(!d) return false;
+    if(nombreTrab(f) !== nombre) return false;
+    if(d.getMonth() !== mes || d.getFullYear() !== anio) return false;
+    // Si tiene ID propio, deduplicar solo por ID; si no, por todos los campos incluyendo observacion
+    var id = f.id || f._id || '';
+    var key = id
+      ? 'id|' + id
+      : [nombreTrab(f), toISODate(d), formatearHora(d), String(f.tipo||'').toLowerCase(), String(f.dispositivo||''), String(f.observacion||'')].join('|');
+    if(seen[key]) return false;
+    seen[key] = true;
+    return true;
+  });
+}
+
+function agruparInformeTrabajador(nombre, mes, anio){
+  var lista = fichajesUnicosParaInforme(nombre, mes, anio);
+  var dias = {};
+  lista.forEach(function(f){
+    var d = getTimestamp(f);
+    var key = toISODate(d);
+    if(!dias[key]) dias[key] = {fecha:d, eventos:[]};
+    // Un fichaje es de admin solo si dispositivo es explícitamente 'admin' y origen es local
+    // Los fichajes remotos (del script) conservan su dispositivo original (tablet, movil, etc.)
+    var dispositivoReal = String(f.dispositivo || '').trim();
+    var esAdmin = (String(f.origen || '').toLowerCase() === 'local' && (!dispositivoReal || dispositivoReal.toLowerCase() === 'admin'));
+    dias[key].eventos.push({
+      fecha: new Date(d),
+      tipo: String(f.tipo || '').toLowerCase(),
+      dispositivo: esAdmin ? 'admin' : (dispositivoReal || ''),
+      observacion: String(f.observacion || '')
+    });
+  });
+  Object.keys(dias).forEach(function(k){
+    dias[k].eventos.sort(function(a,b){ return a.fecha - b.fecha; });
+  });
+  return dias;
+}
+
+function renderInforme(){
+  var sel = document.getElementById('informeTrabajador').value;
+  var cont = document.getElementById('informeContenido');
+  var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var mes = mesActual.getMonth(), anio = mesActual.getFullYear();
+  document.getElementById('tituloMes').textContent = meses[mes] + ' ' + anio;
+  sincronizarSelectoresMes();
+  if(!sel){
+    cont.innerHTML = '<div class="centerEmpty"><span class="bigIcon">📄</span>Selecciona un trabajador para generar el informe mensual imprimible.</div>';
+    return;
+  }
+
+  var trabajadores = combinedTrabajadores();
+  var trab = trabajadores.find(function(t){ return t.nombre === sel; }) || {nombre:sel};
+  var porDia = agruparInformeTrabajador(sel, mes, anio);
+  var diasMes = new Date(anio, mes + 1, 0).getDate();
+  var totalDiasTrab = 0, totalRegs = 0, totalMin = 0;
+  var body = '';
+
+  function tiempoTxt(mins){ return mins > 0 ? (Math.floor(mins/60) + 'h ' + pad(mins%60) + 'm') : '—'; }
+
+  // === ANÁLISIS PREVIO: recorrer todos los días para resumen e incidencias ===
+  var alertasDias = {}; // key -> array de strings con incidencias
+  var diasConIncidencia = 0;
+  var totalHorasOrdinarias = 0;
+  var totalHorasExtra = 0; // se rellena a mano, aquí solo contamos ordinarias
+
+  for(var day=1; day<=diasMes; day++){
+    var fecha = new Date(anio, mes, day);
+    var key = toISODate(fecha);
+    var item = porDia[key] || {fecha:fecha, eventos:[]};
+    var eventos = (item.eventos || []).slice().sort(function(a,b){ return a.fecha - b.fecha; });
+    var regsDia = eventos.length;
+    var tieneDatos = regsDia > 0;
+
+    if(tieneDatos){
+      totalDiasTrab++;
+      totalRegs += regsDia;
+
+      // Calcular tiempo total del día sumando tramos entrada→salida consecutivos
+      var minsDia = 0;
+      var ultimaEntrada = null;
+      var tiemposPorIdx = {};
+      var incidenciasDia = [];
+
+      eventos.forEach(function(ev, idx){
+        var esEntrada = ev.tipo.indexOf('entrada') !== -1;
+        if(esEntrada){
+          if(ultimaEntrada !== null){
+            incidenciasDia.push('Entrada sin salida previa');
+          }
+          ultimaEntrada = ev.fecha;
+        } else {
+          if(ultimaEntrada === null){
+            incidenciasDia.push('Salida sin entrada previa');
+          } else {
+            var diff = Math.round((ev.fecha - ultimaEntrada) / 60000);
+            if(diff > 0 && diff < 1440){
+              tiemposPorIdx[idx] = diff;
+              minsDia += diff;
+            } else if(diff <= 0){
+              incidenciasDia.push('Salida anterior a entrada');
+            } else {
+              incidenciasDia.push('Tramo > 24h, posible error');
+            }
+            ultimaEntrada = null;
+          }
+        }
+      });
+      if(ultimaEntrada !== null){
+        incidenciasDia.push('Entrada sin salida al cierre del día');
+      }
+      if(incidenciasDia.length > 0){
+        alertasDias[key] = incidenciasDia;
+        diasConIncidencia++;
+      }
+      totalMin += minsDia;
+
+      // Una fila por fichaje
+      eventos.forEach(function(ev, idx){
+        var esEntrada = ev.tipo.indexOf('entrada') !== -1;
+        var colorDot  = esEntrada ? '#2e7d32' : '#e74c3c';
+        var colorHora = esEntrada ? '#2e7d32' : '#e74c3c';
+        var tipoLabel = esEntrada ? 'Entrada' : 'Salida';
+        var horaStr   = formatearHora(ev.fecha);
+        var fechaStr  = formatearFecha(fecha);
+        var esPrimera = idx === 0;
+        var borderTop = esPrimera ? 'border-top:2px solid #cfd9c7;' : 'border-top:1px solid #eee;';
+
+        // Tiempo del tramo: solo en filas de salida que cierran un tramo
+        var tramoCelda = '';
+        if(!esEntrada && tiemposPorIdx[idx] !== undefined){
+          tramoCelda = '<td style="text-align:center;font-weight:900;font-size:13px;color:#1b5e20;background:#f0faf0;white-space:nowrap;'+borderTop+'padding:7px 8px">'+escapeHtml(tiempoTxt(tiemposPorIdx[idx]))+'</td>';
+        } else {
+          tramoCelda = '<td style="'+borderTop+'"></td>';
+        }
+
+        body +=
+          '<tr style="background:#fbfcf8">'+
+            '<td style="white-space:nowrap;font-weight:'+(esPrimera?'900':'700')+';font-size:12px;'+borderTop+'padding:7px 8px">'+escapeHtml(fechaStr)+'</td>'+
+            '<td style="text-align:center;'+borderTop+'padding:7px 6px">'+
+              '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+colorDot+'"></span>'+
+            '</td>'+
+            '<td style="font-weight:900;font-size:15px;color:'+colorHora+';text-align:center;'+borderTop+'white-space:nowrap;padding:7px 6px">'+escapeHtml(horaStr)+'</td>'+
+            '<td style="font-size:12px;font-weight:700;'+borderTop+'padding:7px 6px">'+escapeHtml(tipoLabel)+'</td>'+
+            '<td style="font-size:11px;color:#8a9a96;'+borderTop+'padding:7px 6px">'+escapeHtml(ev.dispositivo && ev.dispositivo.toLowerCase() === 'admin' ? 'tablet' : (ev.dispositivo || '—'))+'</td>'+
+            '<td style="font-size:11px;color:#6b4d1f;'+borderTop+'padding:7px 6px">'+(ev.observacion ? escapeHtml(ev.observacion) : '—')+'</td>'+
+            tramoCelda+
+          '<td style="text-align:center;font-size:11px;color:#b45309;background:#fffdf5;border-left:1px dashed #fcd34d;padding:7px 6px">—</td>'+
+          '</tr>';
+      });
+
+      // Fila resumen del día: total horas
+      var hayIncidencias = alertasDias[key] && alertasDias[key].length > 0;
+      var incTxt = hayIncidencias ? '⚠️ ' + alertasDias[key].join(' · ') : '';
+      body +=
+        '<tr data-incidencia="'+(hayIncidencias?'1':'0')+'" style="background:' + (hayIncidencias ? '#fff8f0' : '#eef7ea') + '">'+
+          '<td colspan="6" style="text-align:right;font-size:11px;font-weight:800;padding:4px 10px;border-bottom:2px solid ' + (hayIncidencias ? '#fbb' : '#cfd9c7') + '">'+
+            (hayIncidencias
+              ? '<span class="alerta-impresion" style="color:#c05000">'+escapeHtml(incTxt)+'</span>'
+              : '<span style="color:#4a7a50">Total del día</span>')+
+          '</td>'+
+          '<td style="text-align:center;font-weight:900;font-size:13px;color:#1b5e20;background:#d6f0d6;padding:4px 8px;border-bottom:2px solid ' + (hayIncidencias ? '#fbb' : '#cfd9c7') + '">'+escapeHtml(tiempoTxt(minsDia))+'</td>'+
+          '<td style="text-align:center;font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;padding:4px 8px;border-bottom:2px solid #cfd9c7;border-left:1px dashed #fcd34d">—</td>'+
+        '</tr>';
+
+    }
+    // Días sin fichajes: se omiten del informe
+  }
+
+  var firmanteEmpresa = cfg.empFirmante || '';
+  var firmanteDni = cfg.empFirmanteDni || '';
+
+  // === RESUMEN MENSUAL ===
+  var horasTotal = Math.floor(totalMin/60);
+  var minsTotal = totalMin % 60;
+  var horasPorDia = totalDiasTrab > 0 ? (totalMin / totalDiasTrab / 60).toFixed(1) : '—';
+  var jornadaEsperada = parseFloat((trab.jornada || '').replace(/[^\d.]/g,'')) || 0;
+  var minEsperado = jornadaEsperada * 60 * totalDiasTrab;
+  var diffMin = totalMin - minEsperado;
+  var diffTxt = diffMin === 0 ? 'Exacto' : (diffMin > 0 ? '+' + Math.floor(diffMin/60) + 'h ' + pad(Math.abs(diffMin%60)) + 'm' : '-' + Math.floor(Math.abs(diffMin)/60) + 'h ' + pad(Math.abs(diffMin%60)) + 'm');
+  var diffColor = diffMin > 0 ? '#1b5e20' : (diffMin < 0 ? '#c62828' : '#4a7a50');
+  var alertaResumen = diasConIncidencia > 0
+    ? '<div style="background:#fff3e0;border:1px solid #ffb74d;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12px;font-weight:800;color:#e65100">⚠️ '+diasConIncidencia+' día'+(diasConIncidencia>1?'s':'')+' con fichajes inconsistentes — revisa las filas marcadas en naranja antes de imprimir</div>'
+    : '<div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12px;font-weight:800;color:#2e7d32">✅ Sin incidencias detectadas en los fichajes de este mes</div>';
+
+  var resumenHTML =
+    '<div class="resumen-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">'+
+      '<div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px;text-align:center">'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#5a7a6e;margin-bottom:4px">Días trabajados</div>'+
+        '<div style="font-size:28px;font-weight:900;color:#1b5e20;line-height:1">'+totalDiasTrab+'</div>'+
+        '<div style="font-size:10px;color:#8a9a96;margin-top:2px">de '+diasMes+' días del mes</div>'+
+      '</div>'+
+      '<div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px;text-align:center">'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#5a7a6e;margin-bottom:4px">Total horas</div>'+
+        '<div style="font-size:28px;font-weight:900;color:#1b5e20;line-height:1">'+horasTotal+'h '+pad(minsTotal)+'m</div>'+
+        '<div style="font-size:10px;color:#8a9a96;margin-top:2px">media '+horasPorDia+'h/día</div>'+
+      '</div>'+
+      '<div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px;text-align:center">'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#5a7a6e;margin-bottom:4px">Total fichajes</div>'+
+        '<div style="font-size:28px;font-weight:900;color:#1b5e20;line-height:1">'+totalRegs+'</div>'+
+        '<div style="font-size:10px;color:#8a9a96;margin-top:2px">registros del mes</div>'+
+      '</div>'+
+      '<div class="no-print" style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px;text-align:center">'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#5a7a6e;margin-bottom:4px">Desviación jornada</div>'+
+        '<div style="font-size:28px;font-weight:900;color:'+diffColor+';line-height:1">'+diffTxt+'</div>'+
+        '<div style="font-size:10px;color:#8a9a96;margin-top:2px">'+(jornadaEsperada ? 'jornada: '+jornadaEsperada+'h/día' : 'jornada no definida')+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="no-print">'+alertaResumen+'</div>';
+
+  cont.innerHTML = resumenHTML +
+  '<div class="report-shell report-shell-clean">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;align-items:stretch">'+
+
+      '<!-- BLOQUE IZQUIERDO: título + empresa -->'+
+      '<div style="border:1px solid #cfd9c7;border-radius:10px;padding:14px 16px;background:#f9fcf7">'+
+        '<div style="font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#1b3a1f;margin-bottom:12px;border-bottom:2px solid #cfd9c7;padding-bottom:8px">Registro mensual de jornada</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px">'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Empresa / empleador</div><div style="font-size:13px;font-weight:800">'+escapeHtml(cfg.empNombre || '')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">NIF / CIF empresa</div><div style="font-size:13px;font-weight:800">'+escapeHtml(cfg.empNif || '34827905V')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Centro de trabajo</div><div style="font-size:13px;font-weight:800">'+escapeHtml(cfg.centro || cfg.finca || 'Finca La Tala')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">CCC Seguridad Social</div><div style="font-size:13px;font-weight:800">'+escapeHtml(cfg.empCCC || '')+'</div></div>'+
+        '</div>'+
+      '</div>'+
+
+      '<!-- BLOQUE DERECHO: datos trabajador -->'+
+      '<div style="border:1px solid #cfd9c7;border-radius:10px;padding:14px 16px;background:#f9fcf7">'+
+        '<div style="font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#1b3a1f;margin-bottom:12px;border-bottom:2px solid #cfd9c7;padding-bottom:8px">Datos del trabajador</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px">'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Trabajador</div><div style="font-size:13px;font-weight:800">'+escapeHtml(trab.nombre || '')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">DNI trabajador</div><div style="font-size:13px;font-weight:800">'+escapeHtml(trab.dni || '')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Tipo de contrato</div><div style="font-size:13px;font-weight:800">'+escapeHtml(trab.contrato || '')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Jornada</div><div style="font-size:13px;font-weight:800">'+escapeHtml(trab.jornada || '')+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Mes</div><div style="font-size:13px;font-weight:800">'+escapeHtml(meses[mes])+'</div></div>'+
+          '<div><div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:2px">Año</div><div style="font-size:13px;font-weight:800">'+anio+'</div></div>'+
+        '</div>'+
+      '</div>'+
+
+    '</div>'+
+    '<table class="report-table" style="width:100%;border-collapse:collapse;margin-top:14px">'+
+      '<thead><tr style="background:#f2f7f0">'+
+        '<th style="text-align:left;min-width:88px;font-size:10px;text-transform:uppercase;padding:8px">Fecha</th>'+
+        '<th style="width:22px"></th>'+
+        '<th style="text-align:center;width:64px;font-size:10px;text-transform:uppercase;padding:8px">Hora</th>'+
+        '<th style="text-align:left;font-size:10px;text-transform:uppercase;padding:8px">Tipo</th>'+
+        '<th style="text-align:left;font-size:10px;text-transform:uppercase;padding:8px">Dispositivo</th>'+
+        '<th style="text-align:left;font-size:10px;text-transform:uppercase;padding:8px">Observación</th>'+
+        '<th style="text-align:center;width:76px;font-size:10px;text-transform:uppercase;padding:8px">Tiempo</th>'+
+        '<th style="text-align:center;width:72px;font-size:10px;text-transform:uppercase;padding:8px;color:#b45309;background:#fffbeb">H. Extra</th>'+
+      '</tr></thead>'+
+      '<tbody>'+body+'</tbody>'+
+    '</table>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px">'+
+
+      '<div>'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:4px">El/La trabajador/a</div>'+
+        '<div style="margin-bottom:44px;font-size:12px;font-weight:700">'+escapeHtml(trab.nombre || '')+(trab.dni ? ' · DNI: '+escapeHtml(trab.dni) : '')+'</div>'+
+        '<div style="border-top:1px solid #333;padding-top:6px;font-size:11px;font-weight:700">Firma y fecha</div>'+
+        '<div style="margin-top:6px;font-size:10px;color:#6a7f6e">Declara haber recibido copia del presente registro</div>'+
+      '</div>'+
+
+      '<div>'+
+        '<div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#6a7f6e;margin-bottom:4px">La empresa / empleador</div>'+
+        '<div style="margin-bottom:44px;font-size:12px;font-weight:700">'+
+          (firmanteEmpresa ? escapeHtml(firmanteEmpresa) : escapeHtml(cfg.empNombre || ''))+
+          (firmanteDni ? ' · DNI: '+escapeHtml(firmanteDni) : '')+
+        '</div>'+
+        '<div style="border-top:1px solid #333;padding-top:6px;font-size:11px;font-weight:700">Firma y fecha</div>'+
+        '<div style="margin-top:6px;font-size:10px;color:#6a7f6e">En representación de la empresa, entrega copia al trabajador</div>'+
+      '</div>'+
+
+    '</div>'+
+    '<div style="margin-top:10px;text-align:right;font-size:10px;color:#8a9a96;font-weight:700" class="no-print-pg">'+
+      'Página 1 · '+escapeHtml(meses[mes])+' '+anio+
+    '</div>'+
+    '<div class="report-foot">'+escapeHtml(cfg.legal || 'Registro de jornada elaborado en cumplimiento del art. 34.9 del Estatuto de los Trabajadores (Real Decreto-ley 8/2019, de 8 de marzo). La empresa conservará los registros durante 4 años y estarán a disposición de los trabajadores, sus representantes legales y la Inspección de Trabajo y Seguridad Social.')+'</div>'+
+  '</div>';
+}
+
+function intentarAccionRemota(payload){
+  if(!SCRIPT_URL) return;
+  var action = payload.accion || 'accion';
+  var cb = 'cbRemote_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+  window[cb] = function(){ try{ delete window[cb]; }catch(e){} };
+  var src = SCRIPT_URL + '?callback=' + cb + '&' + serializarPayload(payload);
+  var s = document.createElement('script');
+  s.src = src;
+  s.onerror = function(){ try{ delete window[cb]; }catch(e){} };
+  document.body.appendChild(s);
+}
+
+function serializarPayload(payload){
+  var parts = [];
+  Object.keys(payload).forEach(function(k){
+    var val = payload[k];
+    if(typeof val === 'object') val = JSON.stringify(val);
+    parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(val));
+  });
+  return parts.join('&');
+}
+
+function cargarDatos(){
+  if(cargando) return;
+  cargando = true;
+  setBtn('loading');
+  document.getElementById('estadoFichajes').textContent = 'Cargando...';
+  var cb = 'cbLeer_' + Date.now();
+  window[cb] = function(data){
+    fichajes = ((data && data.fichajes) ? data.fichajes : []).sort(function(a,b){
+      var da = getTimestamp(a), db = getTimestamp(b);
+      return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+    });
+    trabajadoresScript = (data && data.trabajadores) ? data.trabajadores : [];
+    cargarSelects();
+    renderFichajes();
+    renderPersonal();
+    renderBorrables();
+    renderConfig();
+    renderInforme();
+    document.getElementById('estadoFichajes').textContent = 'Cargados ' + combinarFichajes().length + ' fichajes visibles';
+    renderAvisoSinFichar();
+    cargando = false;
+    setBtn('ok');
+    try{ delete window[cb]; }catch(e){}
+  };
+  var s = document.createElement('script');
+  s.src = SCRIPT_URL + '?accion=leer&callback=' + cb + '&_ts=' + Date.now();
+  s.onerror = function(){
+    document.getElementById('estadoFichajes').textContent = 'No se pudo leer el Apps Script. Se muestran tus datos locales.';
+    cargarSelects();
+    renderFichajes();
+    renderPersonal();
+    renderBorrables();
+    renderConfig();
+    renderInforme();
+    cargando = false;
+    setBtn('idle');
+  };
+  document.body.appendChild(s);
+}
+
+(function init(){
+  renderConfig();
+  cargarSelects();
+  var hoy = new Date();
+  document.getElementById('corrFecha').value = toISODate(hoy);
+  document.getElementById('diaFecha').value = toISODate(hoy);
+  // Filtro por mes actual por defecto
+  var mesEl = document.getElementById('filtroMes');
+  var anioEl = document.getElementById('filtroAnio');
+  if(mesEl) mesEl.value = String(hoy.getMonth());
+  if(anioEl) anioEl.value = String(hoy.getFullYear());
+  ultimoModoLista = 'Este mes';
+  cargarDatos();
+})();
+</script>
+
+<!-- MODAL EDITAR FICHAJE -->
+<div id="modalEditar" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;align-items:center;justify-content:center;padding:24px">
+  <div style="background:#fff;border-radius:22px;padding:28px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.25)">
+    <div style="font-size:18px;font-weight:900;margin-bottom:18px">✏️ Editar fichaje</div>
+    <input type="hidden" id="editId">
+    <div class="stack">
+      <div><div class="label">Trabajador</div><div id="editNombre" style="font-weight:800;padding:10px 12px;background:#f3f1ec;border-radius:10px"></div></div>
+      <div><div class="label">Tipo</div><div id="editTipo" style="font-weight:800;padding:10px 12px;background:#f3f1ec;border-radius:10px"></div></div>
+      <div><div class="label">Fecha</div><input id="editFecha" type="date"></div>
+      <div><div class="label">Hora</div><input id="editHora" type="time"></div>
+      <div><div class="label">Observación</div><input id="editObs" placeholder="Opcional"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+      <button class="btn-soft" onclick="cerrarEditar()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarEdicion()">✓ Guardar cambios</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
